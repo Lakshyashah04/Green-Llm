@@ -1,4 +1,4 @@
-# GreenLLM
+# NeuralLeaf
 
 GreenLLM is a laptop-first, quality-constrained and safety-aware inference gateway. It selects a feasible local or cloud strategy, records environmental evidence, accounts for optimization overhead, and exposes the evidence through a React/Vite UI.
 
