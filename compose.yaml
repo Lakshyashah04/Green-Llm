@@ -1,0 +1,31 @@
+services:
+  neuralleaf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "10000:10000"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      PORT: "10000"
+      DATABASE_URL: /data/neuralleaf.db
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+    volumes:
+      - neuralleaf-data:/data
+    restart: unless-stopped
+
+  ollama:
+    profiles: [local-llm]
+    image: ollama/ollama:latest
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  neuralleaf-data:
+  ollama-data:
