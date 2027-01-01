@@ -2,18 +2,14 @@ services:
   - type: web
     name: neuralleaf
     runtime: docker
-    plan: starter
+    plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    disk:
-      name: neuralleaf-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: DATABASE_URL
-        value: /var/data/neuralleaf.db
+        value: /tmp/neuralleaf.db
       - key: GRID_INTENSITY_G_PER_KWH
         value: "442"
       - key: OPENAI_API_KEY
