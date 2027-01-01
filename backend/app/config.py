@@ -4,7 +4,14 @@ from dataclasses import dataclass
 
 def load_dotenv():
     """Load a local .env without exposing secrets to the frontend."""
-    locations=[Path.cwd()/".env",Path(__file__).resolve().parents[2]/".env",Path(__file__).resolve().parents[3]/".env"]
+    config_path = Path(__file__).resolve()
+    # config.py lives in backend/app. Keep these paths valid in both the
+    # source checkout and the smaller /app/app layout used by the Docker image.
+    locations = (
+        Path.cwd() / ".env",
+        config_path.parents[1] / ".env",  # backend/.env in the source checkout
+        config_path.parents[2] / ".env",  # repository root .env, when present
+    )
     for location in locations:
         if not location.exists(): continue
         for raw in location.read_text().splitlines():
