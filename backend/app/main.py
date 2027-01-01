@@ -1,5 +1,7 @@
 from fastapi import FastAPI,HTTPException,Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from .db import init_db,now,uid,one,many,execute
 from .config import settings
 from .schemas import *
@@ -116,3 +118,8 @@ def safety_overview(): return {"total":one("SELECT COUNT(*) n FROM safety_evalua
 def overhead(): return many("SELECT * FROM optimization_overheads ORDER BY timestamp DESC")
 @app.get("/api/optimization/performance")
 def performance(): return {"optimization_overhead_g":one("SELECT COALESCE(SUM(estimated_co2e),0) n FROM optimization_overheads")["n"],"net_carbon_benefit_g":one("SELECT COALESCE(SUM(net_savings_g),0) n FROM requests")["n"],"decision_rule":"Apply optional optimization only when baseline_co2e - inference_co2e - overhead_co2e > 0 and hard quality/safety constraints pass."}
+
+# In production, serve the Vite build from the same origin as the API.
+static_dir=Path(__file__).resolve().parent/"static"
+if static_dir.is_dir():
+    app.mount("/",StaticFiles(directory=static_dir,html=True),name="frontend")
